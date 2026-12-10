@@ -7,8 +7,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from homeassistant.components.recorder import get_instance
-from homeassistant.components.recorder.models import StatisticData, StatisticMetaData
+from homeassistant.components.recorder.models import (
+    StatisticData,
+    StatisticMeanType,
+    StatisticMetaData,
+)
 from homeassistant.components.recorder.statistics import (
+    STATISTIC_UNIT_TO_UNIT_CONVERTER,
     async_add_external_statistics,
     get_last_statistics,
 )
@@ -278,12 +283,14 @@ class EnergyDataCoordinator(DataUpdateCoordinator):
             unit = "USD"
 
         # Create metadata
+        converter = STATISTIC_UNIT_TO_UNIT_CONVERTER.get(unit)
         metadata = StatisticMetaData(
-            has_mean=False,
+            mean_type=StatisticMeanType.NONE,
             has_sum=True,
             name=f"{utility_type.capitalize()} {data_type.capitalize()}",
             source=DOMAIN,
             statistic_id=statistic_id,
+            unit_class=converter.UNIT_CLASS if converter else None,
             unit_of_measurement=unit,
         )
 
